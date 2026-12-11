@@ -1,14 +1,18 @@
 # SMART NOC para Zabbix 6.0 — Linux/Proxmox
 
-Revisão do pacote 1.0.2, preparada em 11/12/2026. Template: **SMART NOC Linux SAS SATA NVMe**.
+Revisão do pacote 1.0.3, preparada em 11/12/2026. Template: **SMART NOC Linux SAS SATA NVMe**.
 A revisão 1.0.1 corrigiu os UUIDs do YAML para UUIDv4, exigidos pelo Zabbix 6.0.
 A revisão 1.0.2 corrige a ordem das opções na consulta de versão do instalador:
 `smartctl -j -V`. A opção `-V` encerra o processamento; JSON precisa ser habilitado
 antes dela. Saídas inválidas agora geram mensagem clara, sem traceback Python.
 Se a tentativa anterior parou com `JSONDecodeError` nessa etapa, execute novamente
 a instalação usando o pacote atualizado. A falha ocorreu antes de instalar arquivos
-ou iniciar o serviço. O template e o coletor permanecem iguais aos da revisão 1.0.1.
-O coletor continua na versão 1.0.0.
+ou iniciar o serviço.
+A revisão 1.0.3 corrige a opção das consultas para `--json=o`; `-j=o` era inválida
+e podia resultar em descoberta válida com todas as consultas em falha. Execute
+novamente o instalador para atualizar os hosts já instalados. O coletor agora é
+1.0.1; esse valor aparece no status após a coleta. O YAML permanece igual ao da
+revisão 1.0.1 e não precisa ser reimportado por esta correção.
 `UUIDS.json` registra os IDs aleatórios v4 para preservar a identidade em futuras revisões.
 
 Este pacote inclui o template, um coletor Python, serviço/timer systemd e testes.
@@ -33,7 +37,7 @@ o template original nem resolve os eventos antigos gerados por ele.
 
 O timer executa o coletor cerca de um minuto após terminar a execução anterior.
 O coletor faz `smartctl --scan-open -j` inicialmente e a cada hora, e consulta os
-caminhos conhecidos com `smartctl -a -j=o -d TIPO CAMINHO`. São dois processos
+caminhos conhecidos com `smartctl -a --json=o -d TIPO CAMINHO`. São dois processos
 em paralelo, com timeout de 15 segundos por consulta. O serviço é somente leitura
 em relação a discos/controladoras: não inicia testes, habilita SMART, altera
 firmware, limpa logs ou modifica o armazenamento.

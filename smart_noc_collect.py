@@ -17,7 +17,7 @@ import sys
 import tempfile
 import time
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 MAX_FILE = 60000  # conservative package budget; keep individual snapshots small
 
 
@@ -89,7 +89,8 @@ def run_json(command, timeout):
         if not isinstance(data, dict):
             raise ValueError("JSON root is not an object")
     except (ValueError, TypeError) as exc:
-        return None, proc.returncode, ("Invalid SMART JSON: " + str(exc) + "; " + proc.stderr)[:1500]
+        return None, proc.returncode, ("Invalid SMART JSON (exit status %s): %s; stderr: %s; stdout: %s" %
+                                      (proc.returncode, exc, proc.stderr[:500], proc.stdout[:700]))[:1500]
     return data, proc.returncode, proc.stderr[:1500]
 
 
@@ -278,7 +279,7 @@ def collect(args):
         samples = {}
 
         def query(dev):
-            raw, rc, err = run_json([args.smartctl, "-a", "-j=o", "-d", dev["type"], dev["path"]], args.timeout)
+            raw, rc, err = run_json([args.smartctl, "-a", "--json=o", "-d", dev["type"], dev["path"]], args.timeout)
             try:
                 sample = normalize(raw, rc, dev, int(time.time()), err)
             except (ValueError, TypeError, AttributeError, KeyError) as exc:

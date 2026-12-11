@@ -176,10 +176,16 @@ class EndToEnd(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory();self.p=Path(self.tmp.name)
         self.fix=self.p/'fixture.json';self.log=self.p/'calls.jsonl'
         self.fake=self.p/'smartctl'
-        self.fake.write_text('#!'+sys.executable+'\n'+'''import os,sys,json
+        self.fake.write_text('#!'+sys.executable+'\n'+'''import os,sys,json,getopt
 from pathlib import Path
 a=sys.argv[1:]
 with open(os.environ['SMART_NOC_CALL_LOG'],'a') as f:f.write(json.dumps(a)+'\\n')
+# Validate the CLI too: a short -j takes no value in smartctl 7.3.
+try:
+    options, paths = getopt.gnu_getopt(a, 'ajd:', ['scan-open', 'json='])
+except getopt.GetoptError as exc:
+    print(json.dumps({'smartctl': {'exit_status': 1, 'messages': [{'string': str(exc)}]}}))
+    sys.exit(1)
 d=json.loads(Path(os.environ['SMART_NOC_FIXTURE']).read_text())
 if '--scan-open' in a: response=d['scan']
 else: response=d['query'].get(a[a.index('-d')+1]+'|'+a[-1],{'data':{'smartctl':{'exit_status':2,'messages':[{'string':'Device unavailable'}]}},'exit':2})
@@ -212,7 +218,7 @@ sys.exit(response.get('exit',0))
         self.assertIn('grown_defects',d[0]['{#FEATURES}'])
         for line in self.log.read_text().splitlines():
             args=json.loads(line)
-            self.assertTrue('--scan-open' in args or ('-a' in args and '-j=o' in args))
+            self.assertTrue('--scan-open' in args or ('-a' in args and '--json=o' in args))
             self.assertFalse(any(a in ('-t','-s','--set','--test','-X') for a in args))
 
     def test_discovery_failure_keeps_known_failed_disk(self):
@@ -227,6 +233,31 @@ sys.exit(response.get('exit',0))
         self.assertNotIn('sample_epoch',s)
         self.assertEqual(len(json.loads((self.p/'cache'/'discovery.json').read_text())),1)
 
+    def test_invalid_short_json_option_is_a_visible_command_error(self):
+        self.fix.write_text(json.dumps(self.fixture))
+        env={**os.environ,'SMART_NOC_FIXTURE':str(self.fix),'SMART_NOC_CALL_LOG':str(self.log)}
+        # Pass fixture environment to the real subprocess for this direct call.
+        with patch.dict(os.environ,env):
+            raw,rc,error=c.run_json([str(self.fake),'-a','-j=o','-d','megaraid,0','/dev/bus/0'],2)
+        self.assertEqual(rc,1)
+        sample=c.normalize(raw,rc,DEV,1000,error)
+        self.assertEqual(sample['collection_ok'],0)
+        self.assertIn('not recognized',sample['error'])
+        self.assertNotIn('health_passed',sample)
+
+    def test_all_eight_mixed_paths_are_queried_with_valid_json_options(self):
+        entries=[{'name':'/dev/bus/0','type':dtype} for dtype in
+                 ('megaraid,0','megaraid,1','sat+megaraid,2','sat+megaraid,3','sat+megaraid,4')]
+        entries += [{'name':'/dev/disk/by-id/wwn-fixture-%s'%n,'type':dtype}
+                    for n,dtype in enumerate(('scsi','sat','scsi'))]
+        self.fixture={'scan':{'data':{'devices':entries}},
+                      'query':{entry['type']+'|'+entry['name']:{'data':sas(),'exit':0} for entry in entries}}
+        self.run_collect()
+        self.assertEqual(self.status()['devices_total'],8)
+        self.assertEqual(self.status()['devices_ok'],8)
+        self.assertEqual(self.status()['devices_failed'],0)
+        self.assertEqual(len(json.loads((self.p/'cache'/'discovery.json').read_text())),8)
+
     def test_malformed_json_does_not_publish_status_zero(self):
         self.run_collect()
         self.fixture['query']['megaraid,0|/dev/bus/0']={'stdout':'this is not json','exit':1}
@@ -234,6 +265,8 @@ sys.exit(response.get('exit',0))
         self.assertEqual(s['collection_ok'],0)
         self.assertNotIn('exit_status',s)
         self.assertNotIn('sample_epoch',s)
+        self.assertIn('this is not json',s['error'])
+        self.assertIn('exit status 1',s['error'])
 
     def test_failing_disk_is_not_filtered_from_discovery(self):
         r=self.fixture['query']['megaraid,0|/dev/bus/0'];r['data']['smartctl']['exit_status']=8;r['exit']=8
