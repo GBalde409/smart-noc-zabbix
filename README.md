@@ -1,7 +1,12 @@
 # SMART NOC para Zabbix 6.0
 
 Monitoramento de discos **SAS, SATA e NVMe** em Linux/Proxmox, inclusive SAS atrás
-de MegaRAID quando o `smartctl` expõe o passthrough. Pacote 1.0.1, coletor 1.0.0.
+de MegaRAID quando o `smartctl` expõe o passthrough. Pacote 1.0.2, coletor 1.0.0.
+
+A revisão 1.0.2 corrige a consulta de versão no instalador: usa `smartctl -j -V`,
+habilitando JSON antes da opção que encerra o comando. A versão anterior podia
+falhar com `JSONDecodeError` antes de instalar os arquivos. O template e o coletor
+permanecem iguais aos da revisão 1.0.1.
 
 O coletor consulta os discos como root por um serviço systemd. O Zabbix Agent 2
 lê os snapshots de `/run/zabbix-smart-noc/` com `vfs.file.contents`. Não exige
@@ -72,7 +77,8 @@ python3 -m unittest discover -s tests -v
 sh -n instalar_smart_noc.sh
 ```
 
-São 32 testes simulados. Os testes do YAML requerem PyYAML; sem ele, essa classe
+São 38 testes simulados, incluindo a validação de versão do instalador. Os testes
+do YAML requerem PyYAML; sem ele, essa classe
 é ignorada. O coletor usa somente a biblioteca padrão do Python. A validação em
 hardware real e a importação na instância Zabbix devem ser confirmadas no piloto.
 

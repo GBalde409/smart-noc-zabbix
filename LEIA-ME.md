@@ -1,8 +1,14 @@
 # SMART NOC para Zabbix 6.0 — Linux/Proxmox
 
-Revisão do pacote 1.0.1, preparada em 11/12/2026. Template: **SMART NOC Linux SAS SATA NVMe**.
-Esta revisão corrige os UUIDs do YAML para UUIDv4, exigidos pelo Zabbix 6.0.
-O coletor continua na versão 1.0.0 e não precisa ser reinstalado para essa correção.
+Revisão do pacote 1.0.2, preparada em 11/12/2026. Template: **SMART NOC Linux SAS SATA NVMe**.
+A revisão 1.0.1 corrigiu os UUIDs do YAML para UUIDv4, exigidos pelo Zabbix 6.0.
+A revisão 1.0.2 corrige a ordem das opções na consulta de versão do instalador:
+`smartctl -j -V`. A opção `-V` encerra o processamento; JSON precisa ser habilitado
+antes dela. Saídas inválidas agora geram mensagem clara, sem traceback Python.
+Se a tentativa anterior parou com `JSONDecodeError` nessa etapa, execute novamente
+a instalação usando o pacote atualizado. A falha ocorreu antes de instalar arquivos
+ou iniciar o serviço. O template e o coletor permanecem iguais aos da revisão 1.0.1.
+O coletor continua na versão 1.0.0.
 `UUIDS.json` registra os IDs aleatórios v4 para preservar a identidade em futuras revisões.
 
 Este pacote inclui o template, um coletor Python, serviço/timer systemd e testes.

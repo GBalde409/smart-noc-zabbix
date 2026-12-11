@@ -12,8 +12,37 @@ for bin in /usr/bin/python3 /usr/sbin/smartctl; do
         exit 1
     fi
 done
-/usr/bin/python3 -c 'import sys; assert sys.version_info >= (3,9), "Requer Python 3.9 ou superior"'
-/usr/bin/python3 -c 'import json,subprocess; v=json.loads(subprocess.check_output(["/usr/sbin/smartctl","-V","-j"]))["smartctl"]["version"]; assert tuple(v[:2]) >= (7,3), "Requer smartmontools 7.3 ou superior para a cobertura SAS proposta"'
+/usr/bin/python3 - <<'PY'
+import json
+import subprocess
+import sys
+
+if sys.version_info < (3, 9):
+    sys.exit('Requer Python 3.9 ou superior.')
+try:
+    # -V encerra o processamento das opções: habilitar JSON antes da versão.
+    result = subprocess.run(['/usr/sbin/smartctl', '-j', '-V'],
+                            capture_output=True, text=True, encoding='utf-8',
+                            errors='replace', timeout=15, check=False)
+except (OSError, subprocess.TimeoutExpired) as exc:
+    sys.exit('Falha ao consultar a versão do smartctl: ' + str(exc))
+if result.returncode != 0:
+    sys.exit('Falha ao consultar a versão do smartctl (saída %s): %s' %
+             (result.returncode, (result.stderr or result.stdout).strip()[:500]))
+try:
+    version = json.loads(result.stdout)['smartctl']['version']
+    if (not isinstance(version, list) or len(version) < 2 or
+            not all(type(n) is int and n >= 0 for n in version)):
+        raise ValueError('campo smartctl.version inválido')
+except (ValueError, KeyError, TypeError) as exc:
+    sys.exit('Resposta de versão inválida do smartctl -j -V: %s; saída: %s' %
+             (exc, result.stdout.strip()[:300]))
+if tuple(version[:2]) < (7, 3):
+    sys.exit('Requer smartmontools 7.3 ou superior; encontrado ' +
+             '.'.join(map(str, version)) + '.')
+print('Pré-requisito validado: smartctl ' + '.'.join(map(str, version)))
+PY
+# Fim da verificação de versão; nenhuma alteração no host foi feita até aqui.
 getent group zabbix >/dev/null || { echo 'Grupo zabbix não encontrado; conferir instalação do agente.' >&2; exit 1; }
 command -v systemctl >/dev/null || { echo 'Requer systemd.' >&2; exit 1; }
 for dir in /run/zabbix-smart-noc /var/lib/smart-noc; do
