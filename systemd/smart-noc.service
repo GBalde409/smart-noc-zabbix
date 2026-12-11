@@ -1,0 +1,28 @@
+[Unit]
+Description=Coleta SMART somente leitura para o Zabbix NOC
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=root
+Group=zabbix
+UMask=0027
+Environment=LC_ALL=C
+RuntimeDirectory=zabbix-smart-noc
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+StateDirectory=smart-noc
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 /usr/local/libexec/smart_noc_collect.py
+TimeoutStartSec=15min
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX
+ReadWritePaths=/run/zabbix-smart-noc /var/lib/smart-noc
+
+[Install]
+WantedBy=multi-user.target

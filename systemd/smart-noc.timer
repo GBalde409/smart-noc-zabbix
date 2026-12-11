@@ -1,0 +1,11 @@
+[Unit]
+Description=Agendamento da coleta SMART NOC
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+Unit=smart-noc.service
+
+[Install]
+WantedBy=timers.target
