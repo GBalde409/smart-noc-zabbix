@@ -1,6 +1,6 @@
 # SMART NOC para Zabbix 6.0 — Linux/Proxmox
 
-Revisão do pacote 1.0.3, preparada em 11/12/2026. Template: **SMART NOC Linux SAS SATA NVMe**.
+Revisão do pacote 1.0.4, preparada em 14/12/2026. Template: **SMART NOC Linux SAS SATA NVMe**.
 A revisão 1.0.1 corrigiu os UUIDs do YAML para UUIDv4, exigidos pelo Zabbix 6.0.
 A revisão 1.0.2 corrige a ordem das opções na consulta de versão do instalador:
 `smartctl -j -V`. A opção `-V` encerra o processamento; JSON precisa ser habilitado
@@ -10,9 +10,12 @@ a instalação usando o pacote atualizado. A falha ocorreu antes de instalar arq
 ou iniciar o serviço.
 A revisão 1.0.3 corrige a opção das consultas para `--json=o`; `-j=o` era inválida
 e podia resultar em descoberta válida com todas as consultas em falha. Execute
-novamente o instalador para atualizar os hosts já instalados. O coletor agora é
-1.0.1; esse valor aparece no status após a coleta. O YAML permanece igual ao da
-revisão 1.0.1 e não precisa ser reimportado por esta correção.
+novamente o instalador para atualizar os hosts já instalados. Essa revisão usava
+o coletor 1.0.1 e não alterava o YAML.
+A revisão 1.0.4 usa o coletor 1.0.2 e atualiza os nomes dos protótipos no YAML para
+`{#DISPLAYNAME}`. Atualize primeiro o coletor e depois importe o YAML desta revisão.
+O registro, os IDs, as chaves, os UUIDs, as expressões e os filtros são preservados.
+Veja a seção [Atualização dos nomes no README](README.md#atualização-dos-nomes).
 `UUIDS.json` registra os IDs aleatórios v4 para preservar a identidade em futuras revisões.
 
 Este pacote inclui o template, um coletor Python, serviço/timer systemd e testes.
@@ -173,7 +176,11 @@ ser complementadas por monitoramento específico; este pacote não as substitui.
 Para discos nativos, o coletor prefere um alias persistente `/dev/disk/by-id`
 quando disponível. O acesso MegaRAID e outros tipos indexados conserva o caminho
 e o tipo de passthrough. O ID representa esse endereço, não substitui a conferência
-do serial/WWN. Renumeração de controladora ou ausência de alias persistente exige
+do serial/WWN. O nome visível resolve o alias para `/dev/sdX` quando possível, mas
+a consulta e o ID continuam usando o endereço persistente. Para MegaRAID, o nome
+inclui o tipo de acesso e o caminho identificado no sysfs, sem atribuir um disco
+físico a um volume lógico quando houver vários caminhos na controladora.
+Renumeração de controladora ou ausência de alias persistente exige
 conferir o inventário após reboot/manutenção.
 
 O inventário conserva caminhos conhecidos quando um scan falha ou fica vazio,

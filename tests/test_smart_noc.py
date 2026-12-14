@@ -171,6 +171,69 @@ class Normalization(unittest.TestCase):
         self.assertNotIn('thermal_pair',c.features(s))
 
 
+class DisplayNames(unittest.TestCase):
+    def test_native_alias_is_readable_without_changing_identity(self):
+        dev=c.descriptor({'name':'/dev/disk/by-id/wwn-fixture','type':'scsi'})
+        before=copy.deepcopy(dev)
+        with patch.object(c.Path,'resolve',return_value=Path('/dev/sda')):
+            self.assertEqual(c.display_name(dev),'/dev/sda')
+        self.assertEqual(dev,before)
+        self.assertEqual(c.descriptor({'name':dev['path'],'type':dev['type']})['id'],dev['id'])
+
+    def test_missing_alias_preserves_the_real_address(self):
+        dev=c.descriptor({'name':'/dev/disk/by-id/wwn-fixture','type':'sat'})
+        with patch.object(c.Path,'resolve',side_effect=FileNotFoundError):
+            self.assertEqual(c.display_name(dev),dev['path'])
+
+    def test_alias_outside_dev_is_not_used_as_a_disk_name(self):
+        dev=c.descriptor({'name':'/dev/disk/by-id/wwn-fixture','type':'scsi'})
+        with patch.object(c.Path,'resolve',return_value=Path('/etc/passwd')):
+            self.assertEqual(c.display_name(dev),dev['path'])
+
+    def test_explicit_raid_device_retains_passthrough_type(self):
+        dev=c.descriptor({'name':'/dev/sdc','type':'megaraid,1'})
+        with patch.object(c.Path,'resolve',return_value=Path('/dev/sdc')):
+            self.assertEqual(c.display_name(dev),'megaraid,1 /dev/sdc')
+
+    def test_bus_with_one_gateway_displays_the_confirmed_block_path(self):
+        for dtype in ('megaraid,1','sat+megaraid,4'):
+            with self.subTest(dtype=dtype):
+                dev=c.descriptor({'name':'/dev/bus/0','type':dtype})
+                before=copy.deepcopy(dev)
+                with patch.object(c,'megaraid_gateways',return_value=['/dev/sdc']):
+                    self.assertEqual(c.display_name(dev),dtype+' /dev/sdc')
+                self.assertEqual(dev,before)
+
+    def test_multiple_gateways_do_not_assign_a_disk_to_one_volume(self):
+        dev=c.descriptor({'name':'/dev/bus/0','type':'megaraid,1'})
+        with patch.object(c,'megaraid_gateways',return_value=['/dev/sda','/dev/sdc']):
+            self.assertEqual(c.display_name(dev),'megaraid,1 /dev/bus/0 (via /dev/sda, /dev/sdc)')
+
+    def test_sysfs_mapping_uses_the_exact_scsi_host_and_whole_disks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp);blocks=p/'block';blocks.mkdir()
+            for name,host in [('sda','host1'),('sdb','host10'),('sda1','host1')]:
+                device=p/'devices'/host/'target'/name;device.mkdir(parents=True)
+                block=blocks/name;block.mkdir();(block/'device').symlink_to(device)
+            (blocks/'sdc').mkdir()  # absent device metadata is ignored
+            self.assertEqual(c.megaraid_gateways('1',blocks),['/dev/sda'])
+            self.assertEqual(c.megaraid_gateways('10',blocks),['/dev/sdb'])
+
+    def test_many_gateways_keep_trigger_names_short(self):
+        dev=c.descriptor({'name':'/dev/bus/0','type':'megaraid,1'})
+        with patch.object(c,'megaraid_gateways',return_value=['/dev/sd'+letter for letter in 'abcdefgh']):
+            name=c.display_name(dev)
+        self.assertEqual(name,'megaraid,1 /dev/bus/0 (via /dev/sda, /dev/sdb, /dev/sdc; +5 caminhos)')
+        self.assertLess(len('NOC disco ['+name+']: Falha na coleta SMART'),255)
+
+    def test_no_sysfs_mapping_keeps_the_passthrough_address(self):
+        dev=c.descriptor({'name':'/dev/bus/0','type':'megaraid,1'})
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(c.megaraid_gateways('0',Path(tmp)/'missing'),[])
+        with patch.object(c,'megaraid_gateways',return_value=[]):
+            self.assertEqual(c.display_name(dev),'megaraid,1 /dev/bus/0')
+
+
 class EndToEnd(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.p=Path(self.tmp.name)
@@ -199,11 +262,11 @@ sys.exit(response.get('exit',0))
 
     def tearDown(self):self.tmp.cleanup()
 
-    def run_collect(self):
+    def run_collect(self,rescan=True):
         self.fix.write_text(json.dumps(self.fixture))
         env={**os.environ,'SMART_NOC_FIXTURE':str(self.fix),'SMART_NOC_CALL_LOG':str(self.log)}
         p=subprocess.run([sys.executable,str(ROOT/'smart_noc_collect.py'),'--smartctl',str(self.fake),
-              '--cache-dir',str(self.p/'cache'),'--state-dir',str(self.p/'state'),'--timeout','2','--rescan'],
+              '--cache-dir',str(self.p/'cache'),'--state-dir',str(self.p/'state'),'--timeout','2']+(['--rescan'] if rescan else []),
               capture_output=True,text=True,env=env,timeout=15)
         self.assertEqual(p.returncode,0,p.stderr)
         return json.loads((self.p/'cache'/(DEV['id']+'.json')).read_text())
@@ -215,6 +278,7 @@ sys.exit(response.get('exit',0))
         self.assertEqual(s['health_passed'],1)
         d=json.loads((self.p/'cache'/'discovery.json').read_text())
         self.assertEqual(d[0]['{#NAME}'],'bus/0 megaraid,0')
+        self.assertTrue(d[0]['{#DISPLAYNAME}'].startswith('megaraid,0 /dev/'))
         self.assertIn('grown_defects',d[0]['{#FEATURES}'])
         for line in self.log.read_text().splitlines():
             args=json.loads(line)
@@ -320,6 +384,30 @@ sys.exit(response.get('exit',0))
         self.assertEqual(self.status()['discovery_ok'],0)
         self.assertEqual(self.status()['devices_total'],0)
 
+    def test_existing_registry_gets_labels_without_new_scan_or_new_ids(self):
+        self.run_collect()
+        registry_path=self.p/'state'/'registry.json'
+        registry=json.loads(registry_path.read_text())
+        for dev in registry['devices'].values():dev.pop('display_name',None)
+        registry_path.write_text(json.dumps(registry))
+        ids=set(registry['devices'])
+        scans_before=sum('--scan-open' in json.loads(line) for line in self.log.read_text().splitlines())
+        self.run_collect(rescan=False)
+        updated=json.loads(registry_path.read_text())
+        self.assertEqual(set(updated['devices']),ids)
+        self.assertEqual(scans_before,sum('--scan-open' in json.loads(line) for line in self.log.read_text().splitlines()))
+        row=json.loads((self.p/'cache'/'discovery.json').read_text())[0]
+        self.assertEqual(row['{#NAME}'],'bus/0 megaraid,0')
+        self.assertTrue(row['{#DISPLAYNAME}'].startswith('megaraid,0 /dev/'))
+
+    def test_failed_disk_retains_a_readable_discovery_label(self):
+        self.fixture['query']['megaraid,0|/dev/bus/0']={'data':{'smartctl':{'exit_status':2}},'exit':2}
+        sample=self.run_collect()
+        self.assertEqual(sample['collection_ok'],0)
+        row=json.loads((self.p/'cache'/'discovery.json').read_text())[0]
+        self.assertEqual(row['{#NOCID}'],DEV['id'])
+        self.assertTrue(row['{#DISPLAYNAME}'].startswith('megaraid,0 /dev/'))
+
 
 class Template(unittest.TestCase):
     @classmethod
@@ -383,6 +471,19 @@ class Template(unittest.TestCase):
         temp=next(i for i in self.r['item_prototypes'] if i['key'].startswith('smart.noc.temperature['))
         self.assertEqual(len(temp['preprocessing']),1)
         self.assertTrue(any('fuzzytime' in tr['expression'] for tr in self.doc['triggers']))
+
+    def test_readable_names_preserve_keys_filters_and_trigger_dependencies(self):
+        self.assertTrue(all(cond['macro']=='{#NAME}' for cond in self.r['filter']['conditions']))
+        for item in self.r['item_prototypes']:
+            self.assertIn('{#DISPLAYNAME}',item['name'])
+            self.assertIn('{#NOCID}',item['key'])
+            self.assertNotIn('{#DISPLAYNAME}',item['key'])
+        triggers=list(self.triggers())
+        known={(tr['name'],tr['expression']) for tr in triggers}
+        for tr in triggers:
+            self.assertNotIn('{#DISPLAYNAME}',tr['expression'])
+            if tr['name'].startswith('NOC disco '):self.assertIn('{#DISPLAYNAME}',tr['name'])
+            for dep in tr.get('dependencies',[]):self.assertIn((dep['name'],dep['expression']),known)
 
     def test_optional_features_discovery_is_exact(self):
         samples=[c.normalize(sas(),0,DEV,1000),c.normalize(nvme(),0,DEV,1000)]

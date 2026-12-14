@@ -1,6 +1,6 @@
 zabbix_export:
   version: '6.0'
-  date: '2026-12-11T17:04:58Z'
+  date: '2026-12-14T11:32:47Z'
   groups:
   - uuid: 57b7ae836ca64446ba2c296389c009b7
     name: Templates/Modules
@@ -125,7 +125,7 @@ zabbix_export:
           formulaid: B
       item_prototypes:
       - uuid: 87f59af730834b07af86ebd7eb05f77c
-        name: 'NOC disco [{#NAME}]: Snapshot SMART'
+        name: 'NOC disco [{#DISPLAYNAME}]: Snapshot SMART'
         key: vfs.file.contents[/run/zabbix-smart-noc/{#NOCID}.json]
         delay: 1m
         history: '0'
@@ -136,7 +136,7 @@ zabbix_export:
         - tag: component
           value: raw
       - uuid: 6b87d04b2bfb49c3acb41fbd716404b2
-        name: 'NOC disco [{#NAME}]: Coleta válida'
+        name: 'NOC disco [{#DISPLAYNAME}]: Coleta válida'
         type: DEPENDENT
         key: smart.noc.collection_ok[{#NOCID}]
         delay: '0'
@@ -159,7 +159,7 @@ zabbix_export:
           value: '{#NAME}'
         trigger_prototypes:
         - uuid: a62d476929cb404d90eb7d011f91067c
-          name: 'NOC disco [{#NAME}]: Falha na coleta SMART'
+          name: 'NOC disco [{#DISPLAYNAME}]: Falha na coleta SMART'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.collection_ok[{#NOCID}])=0
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -176,7 +176,7 @@ zabbix_export:
             expression: nodata(/SMART NOC Linux SAS SATA NVMe/smart.noc.collector.epoch,{$SMART.NOC.NODATA})=1 or fuzzytime(/SMART NOC
               Linux SAS SATA NVMe/smart.noc.collector.epoch,{$SMART.NOC.MAXAGE})=0
       - uuid: 66ba657f878d44d582792a02860962c2
-        name: 'NOC disco [{#NAME}]: Cobertura das métricas conhecidas'
+        name: 'NOC disco [{#DISPLAYNAME}]: Cobertura das métricas conhecidas'
         type: DEPENDENT
         key: smart.noc.coverage_ok[{#NOCID}]
         delay: '0'
@@ -200,7 +200,7 @@ zabbix_export:
           value: '{#NAME}'
         trigger_prototypes:
         - uuid: a8f1fcd4f3ef449eb5f587e674b62890
-          name: 'NOC disco [{#NAME}]: Métricas conhecidas ausentes'
+          name: 'NOC disco [{#DISPLAYNAME}]: Métricas conhecidas ausentes'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.coverage_ok[{#NOCID}])=0 and last(/SMART NOC Linux SAS SATA NVMe/smart.noc.collection_ok[{#NOCID}])=1
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -212,7 +212,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: c3b3c756a3ec455cbb8cf5e986191445
-        name: 'NOC disco [{#NAME}]: Métricas ausentes'
+        name: 'NOC disco [{#DISPLAYNAME}]: Métricas ausentes'
         type: DEPENDENT
         key: smart.noc.missing_metrics[{#NOCID}]
         delay: '0'
@@ -238,7 +238,7 @@ zabbix_export:
           value: '{#NAME}'
         value_type: TEXT
       - uuid: 095eaee323684c31b38bd35b155631cd
-        name: 'NOC disco [{#NAME}]: Horário dos dados SMART'
+        name: 'NOC disco [{#DISPLAYNAME}]: Horário dos dados SMART'
         type: DEPENDENT
         key: smart.noc.sample_epoch[{#NOCID}]
         delay: '0'
@@ -261,7 +261,7 @@ zabbix_export:
           value: '{#NAME}'
         trigger_prototypes:
         - uuid: c3e0a95ad37e458fad3f8e1335389bf7
-          name: 'NOC disco [{#NAME}]: Dados SMART desatualizados'
+          name: 'NOC disco [{#DISPLAYNAME}]: Dados SMART desatualizados'
           expression: nodata(/SMART NOC Linux SAS SATA NVMe/smart.noc.sample_epoch[{#NOCID}],{$SMART.NOC.NODATA})=1 or fuzzytime(/SMART
             NOC Linux SAS SATA NVMe/smart.noc.sample_epoch[{#NOCID}],{$SMART.NOC.MAXAGE})=0
           recovery_mode: EXPRESSION
@@ -275,10 +275,10 @@ zabbix_export:
             value: storage
           dependencies:
           - *id001
-          - name: 'NOC disco [{#NAME}]: Falha na coleta SMART'
+          - name: 'NOC disco [{#DISPLAYNAME}]: Falha na coleta SMART'
             expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.collection_ok[{#NOCID}])=0
       - uuid: abc0a6c556514f0bac6cbba44ca95afb
-        name: 'NOC disco [{#NAME}]: Mensagem da coleta'
+        name: 'NOC disco [{#DISPLAYNAME}]: Mensagem da coleta'
         type: DEPENDENT
         key: smart.noc.error[{#NOCID}]
         delay: '0'
@@ -304,7 +304,7 @@ zabbix_export:
           value: '{#NAME}'
         value_type: TEXT
       - uuid: 3dddf0f234b04db1890ee08c35827a64
-        name: 'NOC disco [{#NAME}]: Exit status'
+        name: 'NOC disco [{#DISPLAYNAME}]: Exit status'
         type: DEPENDENT
         key: smart.noc.exit_status[{#NOCID}]
         delay: '0'
@@ -327,7 +327,7 @@ zabbix_export:
           value: '{#NAME}'
         trigger_prototypes:
         - uuid: 55911adff58b4e568fd1e7c79dc8a910
-          name: 'NOC disco [{#NAME}]: Sintaxe do comando inválida'
+          name: 'NOC disco [{#DISPLAYNAME}]: Sintaxe do comando inválida'
           expression: bitand(last(/SMART NOC Linux SAS SATA NVMe/smart.noc.exit_status[{#NOCID}]),1)=1
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -340,7 +340,7 @@ zabbix_export:
           - tag: component
             value: storage
         - uuid: 85b277155cee4391b72c053a66265633
-          name: 'NOC disco [{#NAME}]: Falha ao abrir dispositivo'
+          name: 'NOC disco [{#DISPLAYNAME}]: Falha ao abrir dispositivo'
           expression: bitand(last(/SMART NOC Linux SAS SATA NVMe/smart.noc.exit_status[{#NOCID}]),2)=2
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -353,7 +353,7 @@ zabbix_export:
           - tag: component
             value: storage
         - uuid: 455e617bf2304758bd6754c0a0e461af
-          name: 'NOC disco [{#NAME}]: Falha em comando SMART'
+          name: 'NOC disco [{#DISPLAYNAME}]: Falha em comando SMART'
           expression: bitand(last(/SMART NOC Linux SAS SATA NVMe/smart.noc.exit_status[{#NOCID}]),4)=4
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -366,7 +366,7 @@ zabbix_export:
           - tag: component
             value: storage
         - uuid: eed93d2dc8b1448bb71b45cdace022c8
-          name: 'NOC disco [{#NAME}]: SMART retornou DISK FAILING'
+          name: 'NOC disco [{#DISPLAYNAME}]: SMART retornou DISK FAILING'
           expression: bitand(last(/SMART NOC Linux SAS SATA NVMe/smart.noc.exit_status[{#NOCID}]),8)=8
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -379,7 +379,7 @@ zabbix_export:
           - tag: component
             value: storage
         - uuid: 9d6c077eb5f54f4bba9a26bba90d1c34
-          name: 'NOC disco [{#NAME}]: Atributo prefail abaixo do limite'
+          name: 'NOC disco [{#DISPLAYNAME}]: Atributo prefail abaixo do limite'
           expression: bitand(last(/SMART NOC Linux SAS SATA NVMe/smart.noc.exit_status[{#NOCID}]),16)=16
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -392,7 +392,7 @@ zabbix_export:
           - tag: component
             value: storage
         - uuid: 4fee0ed3faa749838423211bd8e34125
-          name: 'NOC disco [{#NAME}]: Atributo ficou abaixo do limite no passado'
+          name: 'NOC disco [{#DISPLAYNAME}]: Atributo ficou abaixo do limite no passado'
           expression: bitand(last(/SMART NOC Linux SAS SATA NVMe/smart.noc.exit_status[{#NOCID}]),32)=32
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -405,7 +405,7 @@ zabbix_export:
           - tag: component
             value: storage
         - uuid: d4cc7a0f29964a67b5730198eac46285
-          name: 'NOC disco [{#NAME}]: Log contém erros registrados'
+          name: 'NOC disco [{#DISPLAYNAME}]: Log contém erros registrados'
           expression: bitand(last(/SMART NOC Linux SAS SATA NVMe/smart.noc.exit_status[{#NOCID}]),64)=64
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -418,7 +418,7 @@ zabbix_export:
           - tag: component
             value: storage
         - uuid: 20b5e81b72114a00962bafcd2cba09be
-          name: 'NOC disco [{#NAME}]: Log contém autoteste com falha'
+          name: 'NOC disco [{#DISPLAYNAME}]: Log contém autoteste com falha'
           expression: bitand(last(/SMART NOC Linux SAS SATA NVMe/smart.noc.exit_status[{#NOCID}]),128)=128
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -431,7 +431,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 5164a2e66cfa42139e38fe0ca603ebeb
-        name: 'NOC disco [{#NAME}]: Saúde geral SMART'
+        name: 'NOC disco [{#DISPLAYNAME}]: Saúde geral SMART'
         type: DEPENDENT
         key: smart.noc.health_passed[{#NOCID}]
         delay: '0'
@@ -455,7 +455,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 28ed96fbb2bb49b9b92e94ad86e2d80e
-          name: 'NOC disco [{#NAME}]: Saúde SMART reprovada'
+          name: 'NOC disco [{#DISPLAYNAME}]: Saúde SMART reprovada'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.health_passed[{#NOCID}])=0 and bitand(last(/SMART NOC Linux SAS
             SATA NVMe/smart.noc.exit_status[{#NOCID}]),8)=0
           recovery_mode: EXPRESSION
@@ -468,7 +468,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 450455e187964d888dc9e4c1d2a9da6a
-        name: 'NOC disco [{#NAME}]: Saúde SMART disponível'
+        name: 'NOC disco [{#DISPLAYNAME}]: Saúde SMART disponível'
         type: DEPENDENT
         key: smart.noc.health_available[{#NOCID}]
         delay: '0'
@@ -491,7 +491,7 @@ zabbix_export:
           value: '{#NAME}'
         trigger_prototypes:
         - uuid: 32c9568657784edc986d9f1cbe89683a
-          name: 'NOC disco [{#NAME}]: Saúde geral não disponível'
+          name: 'NOC disco [{#DISPLAYNAME}]: Saúde geral não disponível'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.health_available[{#NOCID}])=0 and last(/SMART NOC Linux SAS SATA
             NVMe/smart.noc.collection_ok[{#NOCID}])=1
           recovery_mode: EXPRESSION
@@ -504,7 +504,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: bdd26164965241f3bbb597384e46ae07
-        name: 'NOC disco [{#NAME}]: Modelo'
+        name: 'NOC disco [{#DISPLAYNAME}]: Modelo'
         type: DEPENDENT
         key: smart.noc.model_name[{#NOCID}]
         delay: '0'
@@ -531,7 +531,7 @@ zabbix_export:
         value_type: CHAR
         discover: NO_DISCOVER
       - uuid: 2853b72df7774344b693a8e38dbb9559
-        name: 'NOC disco [{#NAME}]: Número de série'
+        name: 'NOC disco [{#DISPLAYNAME}]: Número de série'
         type: DEPENDENT
         key: smart.noc.serial_number[{#NOCID}]
         delay: '0'
@@ -559,7 +559,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 3c7e0dc9f1124212a77b62fe846ca265
-          name: 'NOC disco [{#NAME}]: Número de série mudou'
+          name: 'NOC disco [{#DISPLAYNAME}]: Número de série mudou'
           expression: count(/SMART NOC Linux SAS SATA NVMe/smart.noc.serial_number[{#NOCID}],#2)=2 and change(/SMART NOC Linux SAS SATA
             NVMe/smart.noc.serial_number[{#NOCID}])=1
           recovery_mode: EXPRESSION
@@ -572,7 +572,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 4dcb2594fdea469182f3b0c1bb3dba03
-        name: 'NOC disco [{#NAME}]: Firmware'
+        name: 'NOC disco [{#DISPLAYNAME}]: Firmware'
         type: DEPENDENT
         key: smart.noc.firmware_version[{#NOCID}]
         delay: '0'
@@ -599,7 +599,7 @@ zabbix_export:
         value_type: CHAR
         discover: NO_DISCOVER
       - uuid: 2294a2b2bc6541b3b62890f5556592d5
-        name: 'NOC disco [{#NAME}]: Protocolo'
+        name: 'NOC disco [{#DISPLAYNAME}]: Protocolo'
         type: DEPENDENT
         key: smart.noc.protocol[{#NOCID}]
         delay: '0'
@@ -626,7 +626,7 @@ zabbix_export:
         value_type: CHAR
         discover: NO_DISCOVER
       - uuid: 21d9039e84d14a0faf160818d69dc2cc
-        name: 'NOC disco [{#NAME}]: Horas ligado'
+        name: 'NOC disco [{#DISPLAYNAME}]: Horas ligado'
         type: DEPENDENT
         key: smart.noc.power_on_time[{#NOCID}]
         delay: '0'
@@ -654,7 +654,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 7d4ded79d4944a56a7df838ee0f9f0a1
-          name: 'NOC disco [{#NAME}]: Planejar renovação por horas'
+          name: 'NOC disco [{#DISPLAYNAME}]: Planejar renovação por horas'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.power_on_time[{#NOCID}])>={$SMART.HOURS.WARN}
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -667,7 +667,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 8d9b0c29c4424abd9b702b362e6895c0
-        name: 'NOC disco [{#NAME}]: Temperatura'
+        name: 'NOC disco [{#DISPLAYNAME}]: Temperatura'
         type: DEPENDENT
         key: smart.noc.temperature[{#NOCID}]
         delay: '0'
@@ -692,7 +692,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 81521885d7114e6aaf32f50ab4e09e67
-          name: 'NOC disco [{#NAME}]: Média de temperatura crítica'
+          name: 'NOC disco [{#DISPLAYNAME}]: Média de temperatura crítica'
           expression: avg(/SMART NOC Linux SAS SATA NVMe/smart.noc.temperature[{#NOCID}],5m)>{$SMART.TEMPERATURE.MAX.CRIT}
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -704,7 +704,7 @@ zabbix_export:
           - tag: component
             value: storage
         - uuid: 2a76fe024fc1416b9088529f4d600aea
-          name: 'NOC disco [{#NAME}]: Média de temperatura elevada'
+          name: 'NOC disco [{#DISPLAYNAME}]: Média de temperatura elevada'
           expression: avg(/SMART NOC Linux SAS SATA NVMe/smart.noc.temperature[{#NOCID}],5m)>{$SMART.TEMPERATURE.MAX.WARN}
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -716,10 +716,10 @@ zabbix_export:
           - tag: component
             value: storage
           dependencies:
-          - name: 'NOC disco [{#NAME}]: Média de temperatura crítica'
+          - name: 'NOC disco [{#DISPLAYNAME}]: Média de temperatura crítica'
             expression: avg(/SMART NOC Linux SAS SATA NVMe/smart.noc.temperature[{#NOCID}],5m)>{$SMART.TEMPERATURE.MAX.CRIT}
       - uuid: 2fd683b7c0b44509829f491f8cb4725d
-        name: 'NOC disco [{#NAME}]: Limiar térmico informado pelo disco'
+        name: 'NOC disco [{#DISPLAYNAME}]: Limiar térmico informado pelo disco'
         type: DEPENDENT
         key: smart.noc.temperature_trip[{#NOCID}]
         delay: '0'
@@ -747,7 +747,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 06a1b59f88ea4765a5e654015bcaf605
-          name: 'NOC disco [{#NAME}]: Temperatura atingiu o limiar do disco'
+          name: 'NOC disco [{#DISPLAYNAME}]: Temperatura atingiu o limiar do disco'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.temperature[{#NOCID}])>=last(/SMART NOC Linux SAS SATA NVMe/smart.noc.temperature_trip[{#NOCID}])
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -759,7 +759,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 55ca9a8d3957492693c3998de68aae55
-        name: 'NOC disco [{#NAME}]: Último autoteste: resultado'
+        name: 'NOC disco [{#DISPLAYNAME}]: Último autoteste: resultado'
         type: DEPENDENT
         key: smart.noc.self_test_passed[{#NOCID}]
         delay: '0'
@@ -788,7 +788,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: a13878cd2c4646759a49aa09fc265da4
-          name: 'NOC disco [{#NAME}]: Último autoteste reprovado'
+          name: 'NOC disco [{#DISPLAYNAME}]: Último autoteste reprovado'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.self_test_passed[{#NOCID}])="false"
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -801,7 +801,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 376abbaa91d848679937b0e0b19e56b6
-        name: 'NOC disco [{#NAME}]: Último autoteste: descrição'
+        name: 'NOC disco [{#DISPLAYNAME}]: Último autoteste: descrição'
         type: DEPENDENT
         key: smart.noc.self_test_text[{#NOCID}]
         delay: '0'
@@ -828,7 +828,7 @@ zabbix_export:
         value_type: CHAR
         discover: NO_DISCOVER
       - uuid: 34fa0a27c3534091abbb20020276d0be
-        name: 'NOC disco [{#NAME}]: Último autoteste: estado'
+        name: 'NOC disco [{#DISPLAYNAME}]: Último autoteste: estado'
         type: DEPENDENT
         key: smart.noc.self_test_state[{#NOCID}]
         delay: '0'
@@ -852,7 +852,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: a7427f03ca7042c89c3f278b84bdd13e
-          name: 'NOC disco [{#NAME}]: Autoteste interrompido ou abortado'
+          name: 'NOC disco [{#DISPLAYNAME}]: Autoteste interrompido ou abortado'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.self_test_state[{#NOCID}])=2
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -864,7 +864,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 04dfc9478e794a1199cba61dd5063d03
-        name: 'NOC disco [{#NAME}]: Horas ligado desde o último teste longo'
+        name: 'NOC disco [{#DISPLAYNAME}]: Horas ligado desde o último teste longo'
         type: DEPENDENT
         key: smart.noc.long_test_age_hours[{#NOCID}]
         delay: '0'
@@ -892,7 +892,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: e5574a0df4534f83a7c8088cc90a647b
-          name: 'NOC disco [{#NAME}]: Teste longo antigo'
+          name: 'NOC disco [{#DISPLAYNAME}]: Teste longo antigo'
           expression: '{$SMART.SELFTEST.AGE.ENABLED}=1 and last(/SMART NOC Linux SAS SATA NVMe/smart.noc.long_test_age_hours[{#NOCID}])>{$SMART.SELFTEST.AGE.HOURS}'
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -904,7 +904,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: d8116b7855114aff9443e01fcba1152b
-        name: 'NOC disco [{#NAME}]: Defeitos adquiridos SAS'
+        name: 'NOC disco [{#DISPLAYNAME}]: Defeitos adquiridos SAS'
         type: DEPENDENT
         key: smart.noc.grown_defects[{#NOCID}]
         delay: '0'
@@ -931,7 +931,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 3d87b4972476466ea45034467aea27aa
-          name: 'NOC disco [{#NAME}]: Defeitos adquiridos SAS registrados'
+          name: 'NOC disco [{#DISPLAYNAME}]: Defeitos adquiridos SAS registrados'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.grown_defects[{#NOCID}])>0
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -944,7 +944,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 1d28ce2e41d34e3ba87a931043dafef3
-        name: 'NOC disco [{#NAME}]: Erros SAS de leitura não corrigidos'
+        name: 'NOC disco [{#DISPLAYNAME}]: Erros SAS de leitura não corrigidos'
         type: DEPENDENT
         key: smart.noc.sas_read_uncorrected[{#NOCID}]
         delay: '0'
@@ -971,7 +971,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: f68e220605ad46ef9788a02b96159233
-          name: 'NOC disco [{#NAME}]: Erros SAS de leitura não corrigidos registrados'
+          name: 'NOC disco [{#DISPLAYNAME}]: Erros SAS de leitura não corrigidos registrados'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.sas_read_uncorrected[{#NOCID}])>0
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -984,7 +984,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: edd794d8be434d68afeffe1fb010e151
-        name: 'NOC disco [{#NAME}]: Erros SAS de escrita não corrigidos'
+        name: 'NOC disco [{#DISPLAYNAME}]: Erros SAS de escrita não corrigidos'
         type: DEPENDENT
         key: smart.noc.sas_write_uncorrected[{#NOCID}]
         delay: '0'
@@ -1011,7 +1011,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 598c55a2ff034a2192c488b089757f86
-          name: 'NOC disco [{#NAME}]: Erros SAS de escrita não corrigidos registrados'
+          name: 'NOC disco [{#DISPLAYNAME}]: Erros SAS de escrita não corrigidos registrados'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.sas_write_uncorrected[{#NOCID}])>0
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -1024,7 +1024,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 710a469163fa48e09711ce16785e688d
-        name: 'NOC disco [{#NAME}]: Erros SAS de verificação não corrigidos'
+        name: 'NOC disco [{#DISPLAYNAME}]: Erros SAS de verificação não corrigidos'
         type: DEPENDENT
         key: smart.noc.sas_verify_uncorrected[{#NOCID}]
         delay: '0'
@@ -1051,7 +1051,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 631787e0514148a78966535d3267932d
-          name: 'NOC disco [{#NAME}]: Erros SAS de verificação não corrigidos registrados'
+          name: 'NOC disco [{#DISPLAYNAME}]: Erros SAS de verificação não corrigidos registrados'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.sas_verify_uncorrected[{#NOCID}])>0
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -1064,7 +1064,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 24e4b16b6ad14c5fa0747d551d451d8d
-        name: 'NOC disco [{#NAME}]: Erros SAS non-medium'
+        name: 'NOC disco [{#DISPLAYNAME}]: Erros SAS non-medium'
         type: DEPENDENT
         key: smart.noc.non_medium_errors[{#NOCID}]
         delay: '0'
@@ -1091,7 +1091,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 0cee3e5397594341821ee7f08375e746
-          name: 'NOC disco [{#NAME}]: Erros SAS non-medium registrados'
+          name: 'NOC disco [{#DISPLAYNAME}]: Erros SAS non-medium registrados'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.non_medium_errors[{#NOCID}])>0
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -1104,7 +1104,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 6e465f1c27e94a6abccad9a5b098dbe3
-        name: 'NOC disco [{#NAME}]: Correções SAS: read'
+        name: 'NOC disco [{#DISPLAYNAME}]: Correções SAS: read'
         type: DEPENDENT
         key: smart.noc.sas_read_corrected[{#NOCID}]
         delay: '0'
@@ -1130,7 +1130,7 @@ zabbix_export:
           value: '{#NAME}'
         discover: NO_DISCOVER
       - uuid: e47b4c7f54f74e279f6e7185b08fe66c
-        name: 'NOC disco [{#NAME}]: Correções SAS: write'
+        name: 'NOC disco [{#DISPLAYNAME}]: Correções SAS: write'
         type: DEPENDENT
         key: smart.noc.sas_write_corrected[{#NOCID}]
         delay: '0'
@@ -1156,7 +1156,7 @@ zabbix_export:
           value: '{#NAME}'
         discover: NO_DISCOVER
       - uuid: cd0953b83fb141f4a3bbddd37bdc2179
-        name: 'NOC disco [{#NAME}]: Correções SAS: verify'
+        name: 'NOC disco [{#DISPLAYNAME}]: Correções SAS: verify'
         type: DEPENDENT
         key: smart.noc.sas_verify_corrected[{#NOCID}]
         delay: '0'
@@ -1182,7 +1182,7 @@ zabbix_export:
           value: '{#NAME}'
         discover: NO_DISCOVER
       - uuid: d0163fe9037d4075ad5a993fe9c64eb0
-        name: 'NOC disco [{#NAME}]: Vida estimada consumida NVMe'
+        name: 'NOC disco [{#DISPLAYNAME}]: Vida estimada consumida NVMe'
         type: DEPENDENT
         key: smart.noc.percentage_used[{#NOCID}]
         delay: '0'
@@ -1210,7 +1210,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 339000e3788e41959bf210750b08a2e9
-          name: 'NOC disco [{#NAME}]: Vida estimada consumida NVMe elevada'
+          name: 'NOC disco [{#DISPLAYNAME}]: Vida estimada consumida NVMe elevada'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.percentage_used[{#NOCID}])>={$SMART.ENDURANCE.WARN}
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -1223,7 +1223,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: bac2937a4e4c49599ff24398c2683168
-        name: 'NOC disco [{#NAME}]: Vida estimada consumida SAS SSD'
+        name: 'NOC disco [{#DISPLAYNAME}]: Vida estimada consumida SAS SSD'
         type: DEPENDENT
         key: smart.noc.sas_endurance_used[{#NOCID}]
         delay: '0'
@@ -1251,7 +1251,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: f4857e25d6654633a9c976cd32321aa1
-          name: 'NOC disco [{#NAME}]: Vida estimada consumida SAS SSD elevada'
+          name: 'NOC disco [{#DISPLAYNAME}]: Vida estimada consumida SAS SSD elevada'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.sas_endurance_used[{#NOCID}])>={$SMART.ENDURANCE.WARN}
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -1264,7 +1264,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 0573d277c50b4beab343cdb7950ce383
-        name: 'NOC disco [{#NAME}]: Aviso crítico NVMe'
+        name: 'NOC disco [{#DISPLAYNAME}]: Aviso crítico NVMe'
         type: DEPENDENT
         key: smart.noc.critical_warning[{#NOCID}]
         delay: '0'
@@ -1288,7 +1288,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: b0883b4966274a199e09d360d4d91831
-          name: 'NOC disco [{#NAME}]: Aviso crítico NVMe ativo'
+          name: 'NOC disco [{#DISPLAYNAME}]: Aviso crítico NVMe ativo'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.critical_warning[{#NOCID}])<>0
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -1300,7 +1300,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 0ebf993d02434bfd9a589c32f6623b9f
-        name: 'NOC disco [{#NAME}]: Erros de mídia NVMe'
+        name: 'NOC disco [{#DISPLAYNAME}]: Erros de mídia NVMe'
         type: DEPENDENT
         key: smart.noc.media_errors[{#NOCID}]
         delay: '0'
@@ -1327,7 +1327,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 3a1385ff53664221a2f79eb80a0186b2
-          name: 'NOC disco [{#NAME}]: Erros de mídia NVMe registrados'
+          name: 'NOC disco [{#DISPLAYNAME}]: Erros de mídia NVMe registrados'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.media_errors[{#NOCID}])>0
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -1339,7 +1339,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 6d10289b315948acabba4740dcdd5b77
-        name: 'NOC disco [{#NAME}]: Reserva disponível NVMe'
+        name: 'NOC disco [{#DISPLAYNAME}]: Reserva disponível NVMe'
         type: DEPENDENT
         key: smart.noc.available_spare[{#NOCID}]
         delay: '0'
@@ -1364,7 +1364,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: ae4f9c3432324e3fb54fb776c674910e
-          name: 'NOC disco [{#NAME}]: Reserva NVMe abaixo do limite'
+          name: 'NOC disco [{#DISPLAYNAME}]: Reserva NVMe abaixo do limite'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.available_spare[{#NOCID}])<last(/SMART NOC Linux SAS SATA NVMe/smart.noc.spare_threshold[{#NOCID}])
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -1376,7 +1376,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: cec72e8378e4453fa7c168596da32283
-        name: 'NOC disco [{#NAME}]: Limiar de reserva NVMe'
+        name: 'NOC disco [{#DISPLAYNAME}]: Limiar de reserva NVMe'
         type: DEPENDENT
         key: smart.noc.spare_threshold[{#NOCID}]
         delay: '0'
@@ -1403,7 +1403,7 @@ zabbix_export:
         units: '%'
         discover: NO_DISCOVER
       - uuid: 69fc8c1c729e4d3e939dd94c5baf4601
-        name: 'NOC disco [{#NAME}]: ATA: bad_block_rate'
+        name: 'NOC disco [{#DISPLAYNAME}]: ATA: bad_block_rate'
         type: DEPENDENT
         key: smart.noc.attr.bad_block_rate[{#NOCID}]
         delay: '0'
@@ -1429,7 +1429,7 @@ zabbix_export:
           value: '{#NAME}'
         discover: NO_DISCOVER
       - uuid: 82e875bdc46743d9a28b168848af7e56
-        name: 'NOC disco [{#NAME}]: ATA: power_cycle_count'
+        name: 'NOC disco [{#DISPLAYNAME}]: ATA: power_cycle_count'
         type: DEPENDENT
         key: smart.noc.attr.power_cycle_count[{#NOCID}]
         delay: '0'
@@ -1455,7 +1455,7 @@ zabbix_export:
           value: '{#NAME}'
         discover: NO_DISCOVER
       - uuid: ec97b5bc3dd74b79be1f3a489c34d3c3
-        name: 'NOC disco [{#NAME}]: ATA: program_fail_count_chip'
+        name: 'NOC disco [{#DISPLAYNAME}]: ATA: program_fail_count_chip'
         type: DEPENDENT
         key: smart.noc.attr.program_fail_count_chip[{#NOCID}]
         delay: '0'
@@ -1482,7 +1482,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 9a747a2140d844f4a658e9d3d0398473
-          name: 'NOC disco [{#NAME}]: ATA program_fail_count_chip acima de zero'
+          name: 'NOC disco [{#DISPLAYNAME}]: ATA program_fail_count_chip acima de zero'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.attr.program_fail_count_chip[{#NOCID}])>0
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -1495,7 +1495,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 355bbafb25c2470f83a2fdbf5e604e0a
-        name: 'NOC disco [{#NAME}]: ATA: raw_read_error_rate'
+        name: 'NOC disco [{#DISPLAYNAME}]: ATA: raw_read_error_rate'
         type: DEPENDENT
         key: smart.noc.attr.raw_read_error_rate[{#NOCID}]
         delay: '0'
@@ -1521,7 +1521,7 @@ zabbix_export:
           value: '{#NAME}'
         discover: NO_DISCOVER
       - uuid: 85f6f27e927f4a74a0f7cb445008dad6
-        name: 'NOC disco [{#NAME}]: ATA: reallocated_sector_ct'
+        name: 'NOC disco [{#DISPLAYNAME}]: ATA: reallocated_sector_ct'
         type: DEPENDENT
         key: smart.noc.attr.reallocated_sector_ct[{#NOCID}]
         delay: '0'
@@ -1548,7 +1548,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 56c0ea8f04604d4dad3c42cd51d64346
-          name: 'NOC disco [{#NAME}]: ATA reallocated_sector_ct acima de zero'
+          name: 'NOC disco [{#DISPLAYNAME}]: ATA reallocated_sector_ct acima de zero'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.attr.reallocated_sector_ct[{#NOCID}])>0
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -1561,7 +1561,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 933e2c1aed8c4923aaac5941e1ce563f
-        name: 'NOC disco [{#NAME}]: ATA: reported_uncorrect'
+        name: 'NOC disco [{#DISPLAYNAME}]: ATA: reported_uncorrect'
         type: DEPENDENT
         key: smart.noc.attr.reported_uncorrect[{#NOCID}]
         delay: '0'
@@ -1588,7 +1588,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 6e1b6bc2f3494478b5c0e7641d2f6db7
-          name: 'NOC disco [{#NAME}]: ATA reported_uncorrect acima de zero'
+          name: 'NOC disco [{#DISPLAYNAME}]: ATA reported_uncorrect acima de zero'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.attr.reported_uncorrect[{#NOCID}])>0
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -1601,7 +1601,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 89bf92e5348340b790309c412028394c
-        name: 'NOC disco [{#NAME}]: ATA: seek_error_rate'
+        name: 'NOC disco [{#DISPLAYNAME}]: ATA: seek_error_rate'
         type: DEPENDENT
         key: smart.noc.attr.seek_error_rate[{#NOCID}]
         delay: '0'
@@ -1627,7 +1627,7 @@ zabbix_export:
           value: '{#NAME}'
         discover: NO_DISCOVER
       - uuid: 8931eb5de7ea4272bbfe9b656e100219
-        name: 'NOC disco [{#NAME}]: ATA: spin_up_time'
+        name: 'NOC disco [{#DISPLAYNAME}]: ATA: spin_up_time'
         type: DEPENDENT
         key: smart.noc.attr.spin_up_time[{#NOCID}]
         delay: '0'
@@ -1653,7 +1653,7 @@ zabbix_export:
           value: '{#NAME}'
         discover: NO_DISCOVER
       - uuid: 4abca11c1fa549cd960b36ad3fdde9cc
-        name: 'NOC disco [{#NAME}]: ATA: start_stop_count'
+        name: 'NOC disco [{#DISPLAYNAME}]: ATA: start_stop_count'
         type: DEPENDENT
         key: smart.noc.attr.start_stop_count[{#NOCID}]
         delay: '0'
@@ -1679,7 +1679,7 @@ zabbix_export:
           value: '{#NAME}'
         discover: NO_DISCOVER
       - uuid: 9c49e977cc13419b988ad62799271ba4
-        name: 'NOC disco [{#NAME}]: ATA: current_pending_sector'
+        name: 'NOC disco [{#DISPLAYNAME}]: ATA: current_pending_sector'
         type: DEPENDENT
         key: smart.noc.attr.current_pending_sector[{#NOCID}]
         delay: '0'
@@ -1706,7 +1706,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: caa67605d1b64cd88d6232687cb33008
-          name: 'NOC disco [{#NAME}]: ATA current_pending_sector acima de zero'
+          name: 'NOC disco [{#DISPLAYNAME}]: ATA current_pending_sector acima de zero'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.attr.current_pending_sector[{#NOCID}])>0
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -1719,7 +1719,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 72a58d35dfd444438fb76d33e46ffdef
-        name: 'NOC disco [{#NAME}]: ATA: offline_uncorrectable'
+        name: 'NOC disco [{#DISPLAYNAME}]: ATA: offline_uncorrectable'
         type: DEPENDENT
         key: smart.noc.attr.offline_uncorrectable[{#NOCID}]
         delay: '0'
@@ -1746,7 +1746,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 6c21bde659a04167b7bb7902bcf779e5
-          name: 'NOC disco [{#NAME}]: ATA offline_uncorrectable acima de zero'
+          name: 'NOC disco [{#DISPLAYNAME}]: ATA offline_uncorrectable acima de zero'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.attr.offline_uncorrectable[{#NOCID}])>0
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -1759,7 +1759,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 4435f5e957304f06aaa008c714a7ad64
-        name: 'NOC disco [{#NAME}]: ATA: udma_crc_error_count'
+        name: 'NOC disco [{#DISPLAYNAME}]: ATA: udma_crc_error_count'
         type: DEPENDENT
         key: smart.noc.attr.udma_crc_error_count[{#NOCID}]
         delay: '0'
@@ -1786,7 +1786,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: ef66718b9ab540f5b5abd113172500df
-          name: 'NOC disco [{#NAME}]: ATA udma_crc_error_count registrado'
+          name: 'NOC disco [{#DISPLAYNAME}]: ATA udma_crc_error_count registrado'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.attr.udma_crc_error_count[{#NOCID}])>0
           recovery_mode: EXPRESSION
           type: SINGLE
@@ -1799,7 +1799,7 @@ zabbix_export:
           - tag: component
             value: storage
       - uuid: 248903e20ea04328843c47a6163b5f6b
-        name: 'NOC disco [{#NAME}]: ATA: crc_error_count'
+        name: 'NOC disco [{#DISPLAYNAME}]: ATA: crc_error_count'
         type: DEPENDENT
         key: smart.noc.attr.crc_error_count[{#NOCID}]
         delay: '0'
@@ -1826,7 +1826,7 @@ zabbix_export:
         discover: NO_DISCOVER
         trigger_prototypes:
         - uuid: 70d1c229a4524d52a3463b67dd45f8ac
-          name: 'NOC disco [{#NAME}]: ATA crc_error_count registrado'
+          name: 'NOC disco [{#DISPLAYNAME}]: ATA crc_error_count registrado'
           expression: last(/SMART NOC Linux SAS SATA NVMe/smart.noc.attr.crc_error_count[{#NOCID}])>0
           recovery_mode: EXPRESSION
           type: SINGLE

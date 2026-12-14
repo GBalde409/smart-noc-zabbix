@@ -17,7 +17,7 @@ import sys
 import tempfile
 import time
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 MAX_FILE = 60000  # conservative package budget; keep individual snapshots small
 
 
@@ -76,6 +76,59 @@ def canonical_path(path, by_id_dir=Path('/dev/disk/by-id')):
     except OSError:
         return path
     return min(candidates)[1] if candidates else path
+
+
+def readable_path(path):
+    """Resolve a live /dev alias for display only; preserve unavailable addresses."""
+    try:
+        resolved = str(Path(path).resolve(strict=True))
+    except (OSError, RuntimeError):
+        return path
+    if re.fullmatch(r'/dev/[A-Za-z0-9_./:+@=-]+', resolved):
+        return resolved
+    return path
+
+
+def megaraid_gateways(bus, sys_block=Path('/sys/class/block')):
+    """List block nodes on the SCSI host used by /dev/bus/N passthrough.
+
+    These nodes are controller access paths, not a physical-disk/RAID-volume map.
+    """
+    paths = []
+    try:
+        blocks = list(sys_block.iterdir())
+    except OSError:
+        return paths
+    for block in blocks:
+        if not re.fullmatch(r'sd[a-z]+', block.name):
+            continue
+        try:
+            device = (block / 'device').resolve(strict=True)
+            if 'host' + str(int(bus)) in device.parts:
+                paths.append('/dev/' + block.name)
+        except (OSError, RuntimeError):
+            continue
+    return sorted(set(paths))
+
+
+def display_name(dev):
+    """Human-readable label independent of the stable address/id and filters."""
+    path, dtype = dev['path'], dev['type']
+    bus = re.fullmatch(r'/dev/bus/(\d+)', path)
+    if bus and re.search(r'(^|\+)megaraid,\d+$', dtype):
+        gateways = megaraid_gateways(bus[1])
+        if len(gateways) == 1:
+            return dtype + ' ' + gateways[0]
+        if gateways:
+            visible = ', '.join(gateways[:3])
+            if len(gateways) > 3:
+                visible += '; +%s caminhos' % (len(gateways) - 3)
+            return dtype + ' ' + path + ' (via ' + visible + ')'
+        return dtype + ' ' + path
+    resolved = readable_path(path)
+    if ',' in dtype or '+' in dtype:
+        return dtype + ' ' + resolved
+    return resolved
 
 
 def run_json(command, timeout):
@@ -287,6 +340,10 @@ def collect(args):
             return dev, sample
 
         devices = list(registry["devices"].values())
+        # Refresh labels even between hourly scans, including an existing registry.
+        # Keep name/path/type/id unchanged: filters, item keys and history use them.
+        for dev in devices:
+            dev['display_name'] = display_name(dev)
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
             for dev, sample in pool.map(query, devices):
                 old_features = set(dev.get("features", []))
@@ -304,7 +361,7 @@ def collect(args):
                 dev["features"] = sorted(old_features | current_features)
                 samples[dev["id"]] = sample
                 atomic_json(cache / (dev["id"] + ".json"), sample)
-        discovery = [{"{#NAME}": dev["name"], "{#NOCID}": dev["id"],
+        discovery = [{"{#NAME}": dev["name"], "{#DISPLAYNAME}": dev['display_name'], "{#NOCID}": dev["id"],
                       "{#FEATURES}": " ".join(dev.get("features", []))} for dev in devices]
         try:
             atomic_json(cache / "discovery.json", discovery)

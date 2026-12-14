@@ -1,7 +1,13 @@
 # SMART NOC para Zabbix 6.0
 
 Monitoramento de discos **SAS, SATA e NVMe** em Linux/Proxmox, inclusive SAS atrás
-de MegaRAID quando o `smartctl` expõe o passthrough. Pacote 1.0.3, coletor 1.0.1.
+de MegaRAID quando o `smartctl` expõe o passthrough. Pacote 1.0.4, coletor 1.0.2.
+
+A revisão 1.0.4 adiciona nomes legíveis nos itens e alertas: `/dev/sda`,
+`megaraid,1 /dev/sdc` ou `sat+megaraid,4 /dev/sdc`, conforme a identificação local.
+Os IDs, caminhos de consulta, UUIDs, expressões e filtros existentes são preservados.
+Para aplicar em um host já instalado, atualize o coletor **antes** de importar o
+YAML revisado. Veja [Atualização dos nomes](#atualização-dos-nomes).
 
 A revisão 1.0.3 corrige a opção de coleta para `--json=o`. A forma anterior,
 `-j=o`, não é aceita pelo smartctl 7.3: a descoberta podia funcionar enquanto
@@ -11,8 +17,7 @@ O status passa a mostrar `version: "1.0.1"` depois da nova coleta.
 
 A revisão 1.0.2 corrige a consulta de versão no instalador: usa `smartctl -j -V`,
 habilitando JSON antes da opção que encerra o comando. A versão anterior podia
-falhar com `JSONDecodeError` antes de instalar os arquivos. O template e o coletor
-permanecem iguais aos da revisão 1.0.1.
+falhar com `JSONDecodeError` antes de instalar os arquivos.
 
 O coletor consulta os discos como root por um serviço systemd. O Zabbix Agent 2
 lê os snapshots de `/run/zabbix-smart-noc/` com `vfs.file.contents`. Não exige
@@ -76,6 +81,38 @@ O serviço é `oneshot`: `inactive (dead)` após execução bem-sucedida é norm
 O timer deve estar ativo. A instalação é feita em **cada host** monitorado;
 a importação do template é feita no Zabbix. Não é necessário reiniciar o Agent 2.
 
+## Atualização dos nomes
+
+1. Execute o instalador deste pacote em cada host que receberá o template atualizado.
+2. Confira `version: "1.0.2"` em `status.json` e a macro `{#DISPLAYNAME}` em
+   `discovery.json`. Os nomes são recalculados em cada coleta; não é necessário
+   apagar o registro nem esperar o scan de uma hora.
+3. Importe o `smart_noc_zabbix60.yaml` atualizado no Zabbix 6.0, permitindo atualizar
+   os elementos existentes. Mantenha "Excluir ausentes" desmarcado.
+4. Execute **NOC descoberta de discos SMART** agora ou aguarde até cinco minutos,
+   além da sincronização de configuração. Confira os nomes nos itens e triggers.
+
+Os protótipos passam a usar `{#DISPLAYNAME}` somente nos nomes. As chaves continuam
+usando `{#NOCID}` e os filtros/macros de inclusão/exclusão conservam `{#NAME}` no
+formato anterior. As tags `diskname` também conservam o valor anterior.
+
+Um alias WWN disponível é resolvido para o caminho Linux atual, como `/dev/sda`.
+Quando o alias estiver indisponível, seu endereço persistente é conservado.
+Para MegaRAID em `/dev/bus/N`, o coletor lê o sysfs e verifica os dispositivos
+do host SCSI correspondente. Um único caminho permite o nome `megaraid,1 /dev/sdc`.
+Com vários caminhos, mostra, por exemplo,
+`megaraid,1 /dev/bus/0 (via /dev/sda, /dev/sdc)`; sem correspondência, conserva
+`megaraid,1 /dev/bus/0`. Listas longas exibem até três acessos e a quantidade
+restante, mantendo os nomes curtos. O caminho de consulta original não é alterado.
+
+No RAID, `/dev/sdc` nesse nome é um acesso pela controladora. O disco físico é
+identificado pelo índice `megaraid,N` e pelo serial; essa relação não afirma
+em qual volume lógico o disco participa ou onde um filesystem está montado.
+
+O Zabbix mantém o nome registrado nos problemas já abertos. Os nomes atualizados
+aparecem nos itens/triggers após a descoberta e nos próximos eventos. Não encerre
+um problema real somente para atualizar seu nome.
+
 ## Testes e limites
 
 ```bash
@@ -83,8 +120,9 @@ python3 -m unittest discover -s tests -v
 sh -n instalar_smart_noc.sh
 ```
 
-São 40 testes simulados, incluindo validação dos argumentos do smartctl, oito
-caminhos mistos (MegaRAID, SAT+MegaRAID, SCSI e SAT) e a consulta de versão do instalador. Os testes
+São 52 testes simulados, incluindo nomes legíveis, identidade preservada, sysfs
+com um ou vários caminhos, atualização de registros existentes, argumentos do
+smartctl, oito caminhos mistos e a consulta de versão do instalador. Os testes
 do YAML requerem PyYAML; sem ele, essa classe
 é ignorada. O coletor usa somente a biblioteca padrão do Python. A validação em
 hardware real e a importação na instância Zabbix devem ser confirmadas no piloto.
